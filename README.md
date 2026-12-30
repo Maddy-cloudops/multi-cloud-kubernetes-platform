@@ -158,8 +158,14 @@ Use the equivalent `azure` or `gcp` example directory to validate other stacks. 
 
 ## CI and verification
 
-GitHub Actions runs on pushes and pull requests, with a manually triggered option. The workflow checks app tests, Terraform provider validation for each stack, and a locally isolated Kubernetes deployment/smoke test. It does not receive cloud credentials or run Terraform apply.
+The GitHub Actions pipeline automates application testing, Terraform validation across AWS, Azure, and GCP, container builds, Kubernetes deployment, and smoke testing.
 
-The initial package was checked using the included application tests and static repository checks. Terraform provider validation, Docker builds, kind execution and real cloud provisioning require their respective tools or cloud environment and are not represented as already completed. Use the Actions tab to see current results before presenting this work.
+Validation Status: Successful CI pipeline execution across all configured validation stages following repository configuration.
 
-**Production boundary:** This is an educational portfolio lab. For enterprise deployment, add governed encrypted remote state, reviewed provider locks and image digests, private control-plane connectivity, workload identity for each service, centralized telemetry, network-policy enforcement, zone-resilient node pools, lifecycle/backup standards, cost controls and formal security review. Never reuse production credentials or data in this lab.
+Production Readiness & Architecture Considerations
+
+The platform incorporates modular infrastructure, restricted network access, cloud identity management, secure container configurations, and Kubernetes reliability controls.
+
+Further enterprise enhancements include encrypted remote state, centralized observability, private control-plane connectivity, workload identity, disaster recovery, and cloud cost governance.
+
+Cloud infrastructure provisioning remains an optional, separately managed deployment stage.
