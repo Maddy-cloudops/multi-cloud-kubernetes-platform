@@ -2,7 +2,7 @@
 
 **Author:** Maddy K. · Senior DevOps / Platform Engineering / SRE
 
-A reproducible engineering lab for provisioning managed Kubernetes foundations on AWS, Azure and GCP with Terraform and deploying the same secured container workload on each platform. It demonstrates a consistent delivery contract across independent cloud stacks—not a claim of production deployments, cross-cloud failover, or achieved SLAs.
+A multi-cloud Kubernetes infrastructure platform designed to standardize infrastructure provisioning, secure workload deployment, and automated validation across AWS, Azure, and GCP using Terraform, Kubernetes, and GitHub Actions.
 
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-platform-326CE5?logo=kubernetes&logoColor=white)
