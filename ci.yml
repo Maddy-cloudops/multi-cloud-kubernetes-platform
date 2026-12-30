@@ -1,0 +1,70 @@
+name: Validate platform lab
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Test application
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Check shell syntax
+        run: for script in scripts/*.sh; do bash -n "$script"; done
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    defaults:
+      run:
+        working-directory: infra/examples/${{ matrix.cloud }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.11.4'
+          terraform_wrapper: false
+      # No cloud credentials, state, plan, or apply. Provider schemas are downloaded for validate.
+      - name: Initialize for validation
+        run: terraform init -backend=false -input=false
+      - name: Validate stack and modules
+        run: terraform validate -no-color
+      - name: Show formatting differences (advisory)
+        run: terraform fmt -check -diff -recursive ../../.. || echo 'Run terraform fmt -recursive before your next commit.'
+
+  kubernetes-local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: platform-lab
+          config: k8s/kind-config.yaml
+      - name: Build and load test image
+        run: |
+          docker build -t platform-demo:local app
+          kind load docker-image platform-demo:local --name platform-lab
+      - name: Deploy and wait
+        run: |
+          kubectl --context kind-platform-lab apply -k k8s/overlays/local
+          kubectl --context kind-platform-lab -n platform-demo rollout status deployment/platform-demo --timeout=180s
+      - name: Smoke test
+        run: bash scripts/smoke.sh
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl --context kind-platform-lab -n platform-demo get pods -o wide || true
+          kubectl --context kind-platform-lab -n platform-demo describe deployment platform-demo || true
+          kubectl --context kind-platform-lab -n platform-demo logs -l app.kubernetes.io/name=platform-demo --tail=100 || true

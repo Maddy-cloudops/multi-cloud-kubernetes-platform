@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars, replace values, and review costs.
+# The example IPv4 address is documentation-only: replace with your real approved IPv4 CIDR.
+name        = "platform-gcp"
+admin_cidrs = ["203.0.113.10/32"]
+node_count  = 2
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+zone       = "us-central1-a"

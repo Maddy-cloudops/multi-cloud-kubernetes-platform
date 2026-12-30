@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars, replace values, and review costs.
+# The example IPv4 address is documentation-only: replace with your real approved IPv4 CIDR.
+name        = "platform-azure"
+admin_cidrs = ["203.0.113.10/32"]
+node_count  = 2
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location = "eastus"
